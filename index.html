@@ -642,8 +642,11 @@
   </main>
 
   <script>
-    // OPCIONAL: Si creas un formulario gratuito en Formspree (https://formspree.io),
-    // pega aquí tu URL (ej. "https://formspree.io/f/tu_id") para recibir respuestas por correo.
+    // GOOGLE SHEETS: Pega aquí la URL de tu aplicación web de Google Apps Script
+    // para guardar cada confirmación automáticamente en tu hoja de cálculo.
+    const GOOGLE_SCRIPT_URL = "";
+
+    // OPCIONAL: Si prefieres Formspree (https://formspree.io), pega aquí tu URL.
     const FORMSPREE_ENDPOINT = "";
 
     // OPCIONAL: Coloca tu número de WhatsApp con código de país (ej. "51999888777" para Perú)
@@ -760,7 +763,32 @@
         ? `https://wa.me/${WHATSAPP_PHONE}?text=${encoded}`
         : `https://wa.me/?text=${encoded}`;
 
-      if (FORMSPREE_ENDPOINT) {
+      if (GOOGLE_SCRIPT_URL) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Guardando confirmación...';
+        try {
+          const payload = new URLSearchParams();
+          payload.append('nombre', nombre);
+          payload.append('asistencia', asistencia);
+          payload.append('cantidad_personas', personas);
+          payload.append('canciones', canciones);
+          payload.append('mensaje', mensaje);
+
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: payload
+          });
+
+          confirmationTitle.textContent = '¡Confirmación guardada con éxito! 🎉';
+          confirmationDesc.textContent = 'Tu asistencia y canciones ya quedaron registradas. Si deseas, también puedes enviarlo por WhatsApp:';
+        } catch {
+          confirmationTitle.textContent = '¡Listo para enviar por WhatsApp! 📲';
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Confirmar asistencia y enviar canciones';
+        }
+      } else if (FORMSPREE_ENDPOINT) {
         submitBtn.disabled = true;
         submitBtn.textContent = 'Enviando...';
         try {
